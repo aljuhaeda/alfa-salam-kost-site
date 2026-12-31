@@ -1,6 +1,6 @@
-import Link from "next/link";
+import { useId } from "react";
 import { supabase } from "@/lib/supabase";
-import { RUKOST_PROPERTY, rupiah } from "../config";
+import { RUKOST_PROPERTY, rupiah, whatsappLink } from "../config";
 import ArchFrame from "../arch";
 import Reveal from "../reveal";
 import Star from "../star";
@@ -21,6 +21,7 @@ type PublicRoom = {
 };
 
 function RoomCard({ r, i }: { r: PublicRoom; i: number }) {
+  const titleId = useId();
   return (
     <li
       data-stagger
@@ -34,7 +35,7 @@ function RoomCard({ r, i }: { r: PublicRoom; i: number }) {
         className="w-24 shrink-0 self-start"
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <h3 className="font-display font-semibold">
+        <h3 id={titleId} className="font-display font-semibold">
           <span className="capitalize">{r.room_type.replace("_", " ")}</span>
           {" — "}
           <T k="rooms.room" /> {r.room_number}
@@ -52,6 +53,24 @@ function RoomCard({ r, i }: { r: PublicRoom; i: number }) {
         <div className="mt-1">
           <StatusBadge status={r.availability} />
         </div>
+        {/* Rukost has its own button below. The message stays Indonesian in
+            both languages: the owner reads it. */}
+        {r.availability === "available" &&
+          r.property_name !== RUKOST_PROPERTY && (
+            <a
+              href={whatsappLink(
+                `Halo, saya tertarik kamar ${r.room_number} di ${r.property_name}`
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-describedby={titleId}
+              className="flex min-h-11 w-fit items-center text-sm font-medium text-accent"
+            >
+              <span className="link-underline">
+                <T k="rooms.ask" />
+              </span>
+            </a>
+          )}
       </div>
     </li>
   );
@@ -73,7 +92,9 @@ export default async function RoomsPage() {
   const { data, error } = await supabase.rpc("public_rooms");
   if (error) throw new Error(error.message);
 
-  const rooms = (data ?? []) as PublicRoom[];
+  const rooms = ((data ?? []) as PublicRoom[]).sort((a, b) =>
+    a.room_number.localeCompare(b.room_number, "id", { numeric: true })
+  );
   const kost = rooms.filter((r) => r.property_name !== RUKOST_PROPERTY);
   const rukost = rooms.filter((r) => r.property_name === RUKOST_PROPERTY);
 
@@ -85,65 +106,78 @@ export default async function RoomsPage() {
   }
 
   return (
-    <div className="rise mx-auto flex w-full max-w-3xl flex-col gap-14 px-6 py-12 sm:py-16">
-      <div className="flex flex-col gap-3">
-        <h1 className="font-display text-[clamp(2rem,5vw,3.25rem)] font-semibold tracking-[-0.02em]">
-          <T k="rooms.title" />
-        </h1>
-        <p className="max-w-prose text-muted">
-          <T k="rooms.intro" />
-        </p>
-      </div>
-
-      {rooms.length === 0 && (
-        <p className="text-muted">
-          <T k="rooms.empty" />
-        </p>
-      )}
-
-      {[...byProperty.entries()].map(([property, list], i) => (
-        <Reveal
-          as="section"
-          key={property}
-          className="flex flex-col gap-4"
-        >
-          {i > 0 && <StringRule />}
-          <h2 className="font-display text-xl font-semibold">{property}</h2>
-          <ul className="flex flex-col gap-3">
-            {list.map((r, j) => (
-              <RoomCard key={r.room_number} r={r} i={j} />
-            ))}
-          </ul>
-        </Reveal>
-      ))}
-
-      {/* Rukost — whole-house rental, different business rule */}
-      <Reveal as="section" id="rukost" className="flex flex-col gap-4">
-        <StringRule />
-        <h2 className="font-display text-xl font-semibold">
-          <T k="rukost.title" />
-        </h2>
-        <p className="max-w-prose text-muted">
-          <T k="rukost.intro" />
-        </p>
-        {rukost.length === 0 ? (
-          <p className="text-muted">
-            <T k="rukost.empty" />
+    <>
+      <div className="rise mx-auto flex w-full max-w-3xl flex-col gap-14 px-6 pt-12 pb-24 sm:pt-16 md:pb-16">
+        <div className="flex flex-col gap-3">
+          <h1 className="font-display text-[clamp(2rem,5vw,3.25rem)] font-semibold tracking-[-0.02em]">
+            <T k="rooms.title" />
+          </h1>
+          <p className="max-w-prose text-muted">
+            <T k="rooms.intro" />
           </p>
-        ) : (
-          <ul className="flex flex-col gap-3">
-            {rukost.map((r, j) => (
-              <RoomCard key={r.room_number} r={r} i={j} />
-            ))}
-          </ul>
+        </div>
+
+        {rooms.length === 0 && (
+          <p className="text-muted">
+            <T k="rooms.empty" />
+          </p>
         )}
-        <Link
-          href="/contact"
-          className="press btn-hover inline-flex min-h-11 w-fit items-center rounded-full bg-accent px-7 text-sm font-medium tracking-wide text-surface uppercase"
-        >
-          <T k="rukost.cta" />
-        </Link>
-      </Reveal>
-    </div>
+
+        {[...byProperty.entries()].map(([property, list], i) => (
+          <Reveal
+            as="section"
+            key={property}
+            className="flex flex-col gap-4"
+          >
+            {i > 0 && <StringRule />}
+            <h2 className="font-display text-xl font-semibold">{property}</h2>
+            <ul className="flex flex-col gap-3">
+              {list.map((r, j) => (
+                <RoomCard key={r.room_number} r={r} i={j} />
+              ))}
+            </ul>
+          </Reveal>
+        ))}
+
+        {/* Rukost — whole-house rental, different business rule */}
+        <Reveal as="section" id="rukost" className="flex flex-col gap-4">
+          <StringRule />
+          <h2 className="font-display text-xl font-semibold">
+            <T k="rukost.title" />
+          </h2>
+          <p className="max-w-prose text-muted">
+            <T k="rukost.intro" />
+          </p>
+          {rukost.length === 0 ? (
+            <p className="text-muted">
+              <T k="rukost.empty" />
+            </p>
+          ) : (
+            <ul className="flex flex-col gap-3">
+              {rukost.map((r, j) => (
+                <RoomCard key={r.room_number} r={r} i={j} />
+              ))}
+            </ul>
+          )}
+          <a
+            href={whatsappLink(`Halo, saya tertarik sewa ${RUKOST_PROPERTY}`)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="press btn-hover inline-flex min-h-11 w-fit items-center rounded-full bg-accent px-7 text-sm font-medium tracking-wide text-surface uppercase"
+          >
+            <T k="rukost.cta" />
+          </a>
+        </Reveal>
+      </div>
+      {/* Outside .rise: its leftover transform would break position: fixed. */}
+      <a
+        href={whatsappLink("Halo, saya mau tanya kamar di Alfa Salam Kost")}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="press fixed right-4 bottom-4 z-10 inline-flex min-h-12 items-center rounded-full bg-accent px-6 text-sm font-medium text-surface shadow-lg md:hidden"
+      >
+        <T k="rooms.chat" />
+      </a>
+    </>
   );
 }

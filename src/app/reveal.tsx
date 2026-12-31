@@ -3,7 +3,8 @@
 import { useEffect, useRef, type ElementType, type ReactNode } from "react";
 
 /* Scroll-reveal wrapper. Adds `.is-visible` the first time the element
-   crosses ~15% into the viewport, then stops observing. The CSS in
+   is 40px into the viewport, then stops observing (no ratio threshold: a
+   section much taller than a phone screen could never reach one). The CSS in
    globals.css (`.reveal` / `.reveal.is-visible`) does the rest — a
    fade-up-deblur on the spring-snappy curve, matching the hero. If
    IntersectionObserver is unavailable or motion is reduced, the element
@@ -38,7 +39,7 @@ export default function Reveal({
           io.disconnect();
         }
       },
-      { threshold: 0.15, rootMargin: "0px 0px -40px 0px" }
+      { rootMargin: "0px 0px -40px 0px" }
     );
     io.observe(el);
     return () => io.disconnect();

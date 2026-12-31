@@ -263,14 +263,30 @@ README's homepage screenshot was refreshed (`f26976d`, 2026-08-19) — no
 app/feature change, noted here only to keep this file's last-touch after
 that commit.
 
+## Done — room list hidden on phones, WhatsApp per room, SEO data (2026-12-31)
+- **Bug, live since the redesign:** on short screens (390x664, 320x568,
+  844x390) the `/rooms` list never appeared. `Reveal` waited for 15% of the
+  section to be visible, and a ~4500px list can't reach that. The ratio
+  threshold is gone. Every section now reveals on all 3 pages at 5 sizes.
+- Available kost rooms link to WhatsApp with the room typed in; the Rukost
+  button does the same; phones get a fixed "Chat WhatsApp" button. All go to
+  Bu Atin, the first contact (**number not yet confirmed by Zul**).
+- Rooms sort by number, `LodgingBusiness` JSON-LD on the homepage,
+  `themeColor`, `apple-icon.png`. `npm audit` 0 (was 10, one runtime).
+- Not built: the WP4 detail dialog (no photos, it would repeat the card) and
+  `hreflang` (ID/EN is a toggle on one URL, there is no second URL to name).
+- Verified: lint, tsc, build, `npm ci --dry-run`, Chrome drive of the built
+  site in both languages and dark mode; Opus review plus delta, no open code
+  findings. Not verified: a real phone, WhatsApp opening the typed text.
+  Committed; **push not yet done** (it deploys, waiting on Zul).
+
 ## Done — lockfile fixed so `npm ci` works (2026-12-31)
 - `npm ci` failed: `package-lock.json` was missing the optional
   `@emnapi/core` and `@emnapi/runtime` 1.11.3. Regenerated with
   `npm install --package-lock-only` (`aacdc41`): 8 optional entries added,
   no existing version changed. `npm ci`, lint, tsc and build pass;
   fresh-context Opus review: no findings. `npm audit --omit=dev` shows 1
-  moderate (`semver` ReDoS, transitive), not touched here. Committed
-  locally; **push not yet done** (it deploys, waiting on Zul).
+  moderate (`semver` ReDoS, transitive), not touched here. Pushed and live.
 
 ## Done — Next 16.3.8 → 16.4.5 security bump (2026-11-07)
 - Advisories for Next 16.0.0–16.4.0: unauth RCE in image optimizer (SVG),
@@ -301,7 +317,3 @@ that commit.
    room numbers/types/rent via the dashboard, once the owner has the
    list. The `/rooms` page is ~23 near-identical placeholder cards until
    then — long, but that's the data, not the design.
-4. Add `LocalBusiness` JSON-LD schema + `hreflang` tags for the existing
-   ID/EN toggle — flagged 2026-08-31 during an ECC skill review as the
-   one SEO gap that actually matters for this site (a real local
-   business with a real address/phone, not a generic app).

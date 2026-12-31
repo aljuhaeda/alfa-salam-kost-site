@@ -1,12 +1,7 @@
-import { MAPS_URL } from "../config";
+import { MAPS_URL, WHATSAPP_CONTACTS } from "../config";
 import Reveal from "../reveal";
 import Star from "../star";
 import T from "../i18n";
-
-const WHATSAPP_CONTACTS = [
-  { name: "Bu Atin", number: "6281219533455" },
-  { name: "Alfa Salam Kost", number: "6282210434840" },
-];
 
 export default function ContactPage() {
   return (

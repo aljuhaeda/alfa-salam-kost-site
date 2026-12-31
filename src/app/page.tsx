@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
-import { MAPS_URL, RUKOST_PROPERTY } from "./config";
+import { MAPS_URL, RUKOST_PROPERTY, WHATSAPP_CONTACTS } from "./config";
 import Hero from "./hero";
 import Reveal from "./reveal";
 import Star from "./star";
@@ -14,6 +14,24 @@ type PublicRoom = {
   rent_price: number;
   availability: "available" | "maintenance" | "occupied";
 };
+
+// No price or rating: room rents are still placeholders.
+const JSON_LD = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "LodgingBusiness",
+  name: "Alfa Salam Kost",
+  url: "https://alfasalamkost.aljuhaeda.com",
+  telephone: `+${WHATSAPP_CONTACTS[0].number}`,
+  hasMap: MAPS_URL,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "Perumahan Andhika Residence, Jl. Nurul Yaqin No. B8, Tengah",
+    addressLocality: "Cibinong",
+    addressRegion: "Jawa Barat",
+    postalCode: "16914",
+    addressCountry: "ID",
+  },
+});
 
 const FACILITIES: Key[] = [
   "about.fac.1",
@@ -42,6 +60,10 @@ export default async function Home() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON_LD }}
+      />
       <Hero
         available={available}
         total={kostRooms.length}

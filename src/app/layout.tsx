@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Figtree, Inter, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import Header from "./header";
@@ -26,6 +26,14 @@ const plexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: "Alfa Salam Kost",
   description: "Kost & Rukost rooms in Cibinong, Bogor — availability and contact.",
+};
+
+// Matches --background in globals.css. Follows the OS, not the in-page toggle.
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F7F4EF" },
+    { media: "(prefers-color-scheme: dark)", color: "#171A18" },
+  ],
 };
 
 // Runs synchronously while the browser parses <head>, so the stored theme
