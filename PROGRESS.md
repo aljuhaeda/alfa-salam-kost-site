@@ -14,6 +14,14 @@ Not yet checked on the live site: the running motion / 60fps / mobile
 agent's automation browser runs `visibilityState:hidden` so it can't
 observe animation — needs a human on a real device.
 
+## Done: custom scroll + visitor fixes (2026-12-31, committed, not pushed)
+- Lenis 1.3.26 wheel scrolling (`smooth-scroll.tsx`; touch stays native, off under reduced motion) and a sage scrollbar, light and dark. Lenis `anchors` is off on purpose: Next handles #links, both together landed wrong.
+- Footer on every page. `/rooms` is two columns from md (about 6000px to 3450px tall at 1280). Home room chips open that room's card. The closing button opens WhatsApp.
+- Rooms still on their seed text show "Tipe dan harga menyusul" and no price (`isPlaceholder` in `config.ts`); the hero's "mulai dari" skips them. It ends when the description is edited in the dashboard, so the rent must be set at the same time.
+- Page titles, Indonesian description, share preview (`opengraph-image.png`, a capture of the hero).
+- Checked in Chrome: easing, anchors, 320px width, reduced motion, dark mode, console. Opus review: no blockers, findings fixed. Not checked: a real phone, the preview inside WhatsApp.
+- Open: Rukost's Rp3.000.000 and description are still the seed's; confirm with the owner.
+
 ## Done — header rework + ambient motion (2026-08-29, branch `site-redesign`)
 - **Header** is now `header.tsx` (client), scroll-aware: transparent and
   borderless over the page at the top, becomes a frosted panel

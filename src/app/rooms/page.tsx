@@ -1,6 +1,7 @@
 import { useId } from "react";
+import type { Metadata } from "next";
 import { supabase } from "@/lib/supabase";
-import { RUKOST_PROPERTY, rupiah, whatsappLink } from "../config";
+import { isPlaceholder, RUKOST_PROPERTY, rupiah, whatsappLink } from "../config";
 import ArchFrame from "../arch";
 import Reveal from "../reveal";
 import Star from "../star";
@@ -8,6 +9,8 @@ import StatusBadge, { type Availability } from "../status-badge";
 import T from "../i18n";
 
 export const revalidate = 60;
+
+export const metadata: Metadata = { title: "Ketersediaan kamar" };
 
 type PublicRoom = {
   property_name: string;
@@ -22,30 +25,48 @@ type PublicRoom = {
 
 function RoomCard({ r, i }: { r: PublicRoom; i: number }) {
   const titleId = useId();
+  const pending = isPlaceholder(r);
+  const isRukost = r.property_name === RUKOST_PROPERTY;
   return (
     <li
+      id={isRukost ? undefined : `kamar-${r.room_number}`}
       data-stagger
       style={{ "--s": Math.min(i, 8) } as React.CSSProperties}
-      className="press card-hover flex gap-4 rounded-xl border border-line bg-surface p-4"
+      className="press card-hover flex scroll-mt-40 gap-4 rounded-xl border border-line bg-surface p-4"
     >
       <ArchFrame
         src={r.photo_url}
-        alt={`${r.room_type.replace("_", " ")} — ${r.room_number}`}
+        alt={isRukost ? r.property_name : `${r.property_name} ${r.room_number}`}
         sizes="96px"
         className="w-24 shrink-0 self-start"
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <h3 id={titleId} className="font-display font-semibold">
-          <span className="capitalize">{r.room_type.replace("_", " ")}</span>
-          {" — "}
-          <T k="rooms.room" /> {r.room_number}
+          {isRukost ? (
+            r.property_name
+          ) : (
+            <>
+              <T k="rooms.room" /> {r.room_number}
+              {!pending && (
+                <span className="capitalize"> · {r.room_type.replace("_", " ")}</span>
+              )}
+            </>
+          )}
         </h3>
-        <p className="font-mono text-sm">
-          {rupiah(r.rent_price)}
-          <T k="perMonth" />
-        </p>
-        {r.description && (
-          <p className="text-sm text-muted">{r.description}</p>
+        {pending ? (
+          <p className="text-sm text-muted">
+            <T k="rooms.pending" />
+          </p>
+        ) : (
+          <>
+            <p className="font-mono text-sm">
+              {rupiah(r.rent_price)}
+              <T k="perMonth" />
+            </p>
+            {r.description && (
+              <p className="text-sm text-muted">{r.description}</p>
+            )}
+          </>
         )}
         <p className="text-sm text-muted">
           <T k={`gender.${r.gender_policy}`} />
@@ -55,8 +76,7 @@ function RoomCard({ r, i }: { r: PublicRoom; i: number }) {
         </div>
         {/* Rukost has its own button below. The message stays Indonesian in
             both languages: the owner reads it. */}
-        {r.availability === "available" &&
-          r.property_name !== RUKOST_PROPERTY && (
+        {r.availability === "available" && !isRukost && (
             <a
               href={whatsappLink(
                 `Halo, saya tertarik kamar ${r.room_number} di ${r.property_name}`
@@ -107,7 +127,7 @@ export default async function RoomsPage() {
 
   return (
     <>
-      <div className="rise mx-auto flex w-full max-w-3xl flex-col gap-14 px-6 pt-12 pb-24 sm:pt-16 md:pb-16">
+      <div className="rise mx-auto flex w-full max-w-5xl flex-col gap-14 px-6 pt-12 pb-16 sm:pt-16">
         <div className="flex flex-col gap-3">
           <h1 className="font-display text-[clamp(2rem,5vw,3.25rem)] font-semibold tracking-[-0.02em]">
             <T k="rooms.title" />
@@ -131,7 +151,7 @@ export default async function RoomsPage() {
           >
             {i > 0 && <StringRule />}
             <h2 className="font-display text-xl font-semibold">{property}</h2>
-            <ul className="flex flex-col gap-3">
+            <ul className="grid gap-3 md:grid-cols-2">
               {list.map((r, j) => (
                 <RoomCard key={r.room_number} r={r} i={j} />
               ))}
@@ -140,7 +160,7 @@ export default async function RoomsPage() {
         ))}
 
         {/* Rukost — whole-house rental, different business rule */}
-        <Reveal as="section" id="rukost" className="flex flex-col gap-4">
+        <Reveal as="section" id="rukost" className="flex scroll-mt-28 flex-col gap-4">
           <StringRule />
           <h2 className="font-display text-xl font-semibold">
             <T k="rukost.title" />

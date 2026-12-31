@@ -15,4 +15,10 @@ export const WHATSAPP_CONTACTS = [
 export const whatsappLink = (text: string) =>
   `https://wa.me/${WHATSAPP_CONTACTS[0].number}?text=${encodeURIComponent(text)}`;
 
+/** A room still on its seed text: its type and rent aren't the owner's yet, so
+    neither is shown. Ends once the description is edited in
+    the dashboard, so set the rent at the same time. */
+export const isPlaceholder = (r: { description: string | null }) =>
+  r.description?.startsWith("Placeholder room") ?? false;
+
 export const rupiah = (n: number) => `Rp${n.toLocaleString("id-ID")}`;

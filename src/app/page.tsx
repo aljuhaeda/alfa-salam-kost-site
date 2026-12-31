@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
-import { MAPS_URL, RUKOST_PROPERTY, WHATSAPP_CONTACTS } from "./config";
+import { isPlaceholder, MAPS_URL, RUKOST_PROPERTY, WHATSAPP_CONTACTS, whatsappLink } from "./config";
 import Hero from "./hero";
 import Reveal from "./reveal";
 import Star from "./star";
@@ -12,6 +12,7 @@ type PublicRoom = {
   property_name: string;
   room_number: string;
   rent_price: number;
+  description: string | null;
   availability: "available" | "maintenance" | "occupied";
 };
 
@@ -53,10 +54,10 @@ export default async function Home() {
   );
   const available = kostRooms
     .filter((r) => r.availability === "available")
-    .map((r) => r.room_number);
-  const fromPrice = kostRooms.length
-    ? Math.min(...kostRooms.map((r) => r.rent_price))
-    : null;
+    .map((r) => r.room_number)
+    .sort((a, b) => a.localeCompare(b, "id", { numeric: true }));
+  const prices = kostRooms.filter((r) => !isPlaceholder(r)).map((r) => r.rent_price);
+  const fromPrice = prices.length ? Math.min(...prices) : null;
 
   return (
     <>
@@ -83,14 +84,18 @@ export default async function Home() {
             </h2>
             <div className="flex flex-wrap gap-2">
               {available.map((n, i) => (
-                <span
+                <Link
                   key={n}
+                  href={`/rooms#kamar-${n}`}
                   data-stagger
                   style={{ "--s": Math.min(i, 8) } as React.CSSProperties}
-                  className="rounded-md border border-line px-2.5 py-1 font-mono text-sm"
+                  className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-line px-2.5 font-mono text-sm hover:border-accent hover:text-accent"
                 >
+                  <span className="sr-only">
+                    <T k="rooms.room" />{" "}
+                  </span>
                   {n}
-                </span>
+                </Link>
               ))}
             </div>
             <Link
@@ -188,12 +193,14 @@ export default async function Home() {
           <p className="max-w-prose text-[#F7F4EF]/80">
             <T k="home.closeBody" />
           </p>
-          <Link
-            href="/contact"
+          <a
+            href={whatsappLink("Halo, saya mau tanya kamar di Alfa Salam Kost")}
+            target="_blank"
+            rel="noopener noreferrer"
             className="press btn-hover mt-2 inline-flex min-h-11 items-center rounded-full bg-[#F7F4EF] px-7 text-sm font-medium tracking-wide text-deep uppercase"
           >
             <T k="home.closeCta" />
-          </Link>
+          </a>
         </div>
       </Reveal>
     </>

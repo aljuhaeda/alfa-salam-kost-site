@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Figtree, Inter, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import Header from "./header";
+import Footer from "./footer";
+import SmoothScroll from "./smooth-scroll";
 import T, { DEFAULT_LANG } from "./i18n";
 
 // Headings + the wordmark — warm geometric-humanist, close to the logo
@@ -24,8 +26,12 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Alfa Salam Kost",
-  description: "Kost & Rukost rooms in Cibinong, Bogor — availability and contact.",
+  metadataBase: new URL("https://alfasalamkost.aljuhaeda.com"),
+  title: { default: "Alfa Salam Kost | Kost putri di Cibinong, Bogor", template: "%s | Alfa Salam Kost" },
+  description:
+    "Kost khusus perempuan di Cibinong, Bogor. AC, water heater, dan kamar mandi dalam di setiap kamar. Lihat kamar kosong dan chat pemilik lewat WhatsApp.",
+  openGraph: { siteName: "Alfa Salam Kost", locale: "id_ID", type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
 // Matches --background in globals.css. Follows the OS, not the in-page toggle.
@@ -64,7 +70,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: ANIM_SCRIPT }} />
       </head>
-      <body className="flex min-h-full flex-col bg-background text-foreground">
+      <body className="flex min-h-dvh flex-col bg-background text-foreground">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-20 focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-surface"
@@ -75,6 +81,8 @@ export default function RootLayout({
         <main id="main" className="flex flex-1 flex-col">
           {children}
         </main>
+        <Footer />
+        <SmoothScroll />
       </body>
     </html>
   );

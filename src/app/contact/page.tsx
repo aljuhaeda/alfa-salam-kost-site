@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import { MAPS_URL, WHATSAPP_CONTACTS } from "../config";
 import Reveal from "../reveal";
 import Star from "../star";
 import T from "../i18n";
+
+export const metadata: Metadata = { title: "Kontak" };
 
 export default function ContactPage() {
   return (

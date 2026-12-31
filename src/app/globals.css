@@ -71,6 +71,34 @@ body {
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
 
+/* Slim sage scrollbar, no arrow buttons. Browsers with the ::-webkit parts
+   get those; setting scrollbar-width there would switch them off. */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+::-webkit-scrollbar-thumb {
+  min-height: 48px;
+  border: 3px solid var(--background);
+  border-radius: 999px;
+  background: var(--sage);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+::-webkit-scrollbar-button {
+  display: none;
+}
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--sage) transparent;
+  }
+}
+
 /* The browser default outline is nearly invisible on the cream ground.
    One global rule covers every link, button and toggle on the site. */
 :focus-visible {
