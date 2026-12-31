@@ -263,6 +263,15 @@ README's homepage screenshot was refreshed (`f26976d`, 2026-08-19) — no
 app/feature change, noted here only to keep this file's last-touch after
 that commit.
 
+## Done — lockfile fixed so `npm ci` works (2026-12-31)
+- `npm ci` failed: `package-lock.json` was missing the optional
+  `@emnapi/core` and `@emnapi/runtime` 1.11.3. Regenerated with
+  `npm install --package-lock-only` (`aacdc41`): 8 optional entries added,
+  no existing version changed. `npm ci`, lint, tsc and build pass;
+  fresh-context Opus review: no findings. `npm audit --omit=dev` shows 1
+  moderate (`semver` ReDoS, transitive), not touched here. Committed
+  locally; **push not yet done** (it deploys, waiting on Zul).
+
 ## Done — Next 16.3.8 → 16.4.5 security bump (2026-11-07)
 - Advisories for Next 16.0.0–16.4.0: unauth RCE in image optimizer (SVG),
   RCE in `use cache` typed arrays, Server Actions DoS. Neither app sets
