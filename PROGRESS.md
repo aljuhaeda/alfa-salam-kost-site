@@ -14,7 +14,7 @@ Not yet checked on the live site: the running motion / 60fps / mobile
 agent's automation browser runs `visibilityState:hidden` so it can't
 observe animation — needs a human on a real device.
 
-## Done: custom scroll + visitor fixes (2026-12-31, committed, not pushed)
+## Done: custom scroll + visitor fixes (2026-12-31, `7bdc186`, live and checked on the real URL)
 - Lenis 1.3.26 wheel scrolling (`smooth-scroll.tsx`; touch stays native, off under reduced motion) and a sage scrollbar, light and dark. Lenis `anchors` is off on purpose: Next handles #links, both together landed wrong.
 - Footer on every page. `/rooms` is two columns from md (about 6000px to 3450px tall at 1280). Home room chips open that room's card. The closing button opens WhatsApp.
 - Rooms still on their seed text show "Tipe dan harga menyusul" and no price (`isPlaceholder` in `config.ts`); the hero's "mulai dari" skips them. It ends when the description is edited in the dashboard, so the rent must be set at the same time.
