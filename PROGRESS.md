@@ -1,6 +1,8 @@
 # Alfa Salam Kost Site — Progress
 
 ## Status
+- 2027-01-01 (not pushed yet): security headers in `next.config.ts` (X-Frame-Options DENY, nosniff, Referrer-Policy `same-origin`), seen with `curl -I` on a local production build.
+
 **Full redesign ("Rumah × Pelita") + Awwwards motion pass shipped
 2026-08-29.** Merged to `master` (`--no-ff`, `1a01ef5`), pushed,
 Vercel auto-deployed. Verified live on both
